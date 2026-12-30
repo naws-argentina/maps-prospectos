@@ -1,0 +1,58 @@
+name: Browser agent checks
+
+on:
+  push:
+    paths:
+      - "browser-agent/**"
+      - ".devcontainer/**"
+      - ".github/workflows/browser-agent-check.yml"
+  pull_request:
+    paths:
+      - "browser-agent/**"
+      - ".devcontainer/**"
+      - ".github/workflows/browser-agent-check.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: browser-agent/requirements.txt
+      - name: Install Python dependencies
+        run: python -m pip install -r browser-agent/requirements.txt
+      - name: Compile and import application
+        working-directory: browser-agent
+        run: |
+          python -m compileall -q app.py
+          python -c "from browser_use import Agent, Browser, ChatGoogle; from app import app; print('imports-ok', app.title)"
+      - name: Install Chromium and system dependencies
+        run: |
+          python -m playwright install --with-deps chromium
+          browser-use install
+      - name: Verify headless Chromium
+        run: |
+          python - <<'PY'
+          import asyncio
+          from playwright.async_api import async_playwright
+
+          async def main():
+              async with async_playwright() as p:
+                  browser = await p.chromium.launch(headless=True)
+                  page = await browser.new_page()
+                  await page.goto("https://example.com", wait_until="domcontentloaded", timeout=30000)
+                  title = await page.title()
+                  assert title == "Example Domain", f"Unexpected page title: {title}"
+                  print("chromium-ok:", title)
+                  await browser.close()
+
+          asyncio.run(main())
+          PY
