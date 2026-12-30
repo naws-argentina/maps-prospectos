@@ -5,6 +5,6 @@
   "portsAttributes": {
     "8000": {"label": "Panel privado de prospección", "onAutoForward": "openBrowser", "visibility": "private"}
   },
-  "postCreateCommand": "python -m pip install --no-cache-dir -r browser-agent/requirements.txt && playwright install --with-deps chromium",
+  "postCreateCommand": "python -m pip install --no-cache-dir -r browser-agent/requirements.txt && playwright install --with-deps chromium && browser-use install",
   "postStartCommand": "bash -lc 'cd browser-agent && (nohup python -m uvicorn app:app --host 0.0.0.0 --port 8000 > /tmp/browser-agent.log 2>&1 &)'"
 }
