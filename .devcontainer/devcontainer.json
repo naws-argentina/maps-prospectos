@@ -1,0 +1,10 @@
+{
+  "name": "Prospección con Browser Use",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {"label": "Panel privado de prospección", "onAutoForward": "openBrowser", "visibility": "private"}
+  },
+  "postCreateCommand": "python -m pip install --no-cache-dir -r browser-agent/requirements.txt && playwright install --with-deps chromium",
+  "postStartCommand": "bash -lc 'cd browser-agent && (nohup python -m uvicorn app:app --host 0.0.0.0 --port 8000 > /tmp/browser-agent.log 2>&1 &)'"
+}
